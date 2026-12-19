@@ -89,7 +89,7 @@ node migrate-parents.js JIRA_PROJECT_KEY OPENPROJECT_ID [ISSUE1,ISSUE2]
 
 With `--labels` (or "yes" at the interactive prompt) each Jira issue's labels are added to its work package. This needs OpenProject 18 or later, where labels are shared by all projects. A label that does not exist in OpenProject yet is created; one that exists is reused, matching names without regard to case. The API user needs permission to edit work packages.
 
-Re-running with `--labels` on issues you already migrated adds their labels to the existing work packages. An issue with no labels in Jira leaves its work package's labels as they are.
+Re-running with `--labels` on issues you already migrated (without `--skip-updates`) sets each existing work package's labels to match its Jira issue. That replaces the work package's label list, so a label added by hand in OpenProject is removed when the Jira issue has labels of its own. An issue with no labels in Jira leaves its work package's labels as they are.
 
 The `migrate-parents.js` script specifically handles parent-child hierarchies from Jira to OpenProject. While `migrate-relationships.js` handles all types of relationships (blocks, relates, etc.), this script focuses only on the hierarchical structure.
 

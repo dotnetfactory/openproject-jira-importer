@@ -295,7 +295,7 @@ async function migrateIssues(
         },
       };
 
-      // OpenProject 18+ reuses a label by name (case-insensitive) or creates it.
+      // OpenProject 18+ reuses a label by name (case-insensitive) or creates it; on update the list is replaced.
       // Skip issues without labels so labels added in OpenProject survive re-runs.
       const labelLinks = migrateLabels ? buildLabelLinks(issue.fields.labels) : [];
       if (labelLinks.length > 0) {
