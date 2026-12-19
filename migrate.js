@@ -115,6 +115,15 @@ async function promptForMigrationOptions() {
       },
     ]);
 
+    const { migrateLabels } = await inquirer.prompt([
+      {
+        type: "confirm",
+        name: "migrateLabels",
+        message: "Migrate Jira labels? (needs OpenProject 18 or later)",
+        default: false,
+      },
+    ]);
+
     // Confirm migration settings
     console.log("\nMigration Settings:");
     console.log(`- Jira Project: ${jiraProject}`);
@@ -128,6 +137,7 @@ async function promptForMigrationOptions() {
       console.log(`- Specific Issues: ${specificIssues.join(", ")}`);
     }
     console.log(`- Map Responsible: ${mapResponsible ? "Yes" : "No"}`);
+    console.log(`- Migrate Labels: ${migrateLabels ? "Yes" : "No"}`);
 
     const { confirm } = await inquirer.prompt([
       {
@@ -151,7 +161,8 @@ async function promptForMigrationOptions() {
       isProd,
       specificIssues,
       skipUpdates,
-      mapResponsible
+      mapResponsible,
+      migrateLabels
     );
   } catch (error) {
     console.error("Error during migration setup:", error.message);
@@ -169,12 +180,13 @@ if (args.length > 0) {
   const specificIssues =
     specificIndex !== -1 ? args[specificIndex + 1].split(",") : null;
   const mapResponsible = !args.includes("--no-responsible"); // Default to true unless --no-responsible is specified
+  const migrateLabels = args.includes("--labels"); // OpenProject 18+ only
   const jiraProject = args[0];
   const openProjectId = parseInt(args[1]);
 
   if (!jiraProject || !openProjectId) {
     console.log(
-      "Usage: node migrate.js JIRA_PROJECT_KEY OPENPROJECT_ID [--prod] [--skip-updates] [--specific ISSUE1,ISSUE2] [--no-responsible]"
+      "Usage: node migrate.js JIRA_PROJECT_KEY OPENPROJECT_ID [--prod] [--skip-updates] [--specific ISSUE1,ISSUE2] [--no-responsible] [--labels]"
     );
     process.exit(1);
   }
@@ -187,7 +199,8 @@ if (args.length > 0) {
       isProd,
       specificIssues,
       skipUpdates,
-      mapResponsible
+      mapResponsible,
+      migrateLabels
     );
   }, 2000);
 } else {

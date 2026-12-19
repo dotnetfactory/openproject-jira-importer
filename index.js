@@ -94,7 +94,8 @@ async function migrateIssues(
   isProd,
   specificIssues,
   skipUpdates,
-  mapResponsible
+  mapResponsible,
+  migrateLabels = false
 ) {
   console.log(
     `Starting migration for project ${jiraProjectKey} to OpenProject project ${openProjectId}`
@@ -104,6 +105,7 @@ async function migrateIssues(
     "Map Jira creator to OpenProject accountable:",
     mapResponsible ? "yes" : "no"
   );
+  console.log("Migrate Jira labels:", migrateLabels ? "yes" : "no");
 
   // Generate or load user mapping
   console.log("\nChecking user mapping...");
@@ -293,6 +295,13 @@ async function migrateIssues(
         },
       };
 
+      // OpenProject 18+ reuses a label by name (case-insensitive) or creates it; on update the list is replaced.
+      // Skip issues without labels so labels added in OpenProject survive re-runs.
+      const labelLinks = migrateLabels ? buildLabelLinks(issue.fields.labels) : [];
+      if (labelLinks.length > 0) {
+        payload._links.labels = labelLinks;
+      }
+
       const jiraIdField = JIRA_ID_CUSTOM_FIELD;
       if (jiraIdField) {
         payload[`customField${jiraIdField}`] = issue.key;
@@ -471,6 +480,21 @@ async function resolveJiraFieldNames(mappings) {
   return nameToId;
 }
 
+// Jira labels are case-sensitive, OpenProject's are not: keep the first of each.
+// shortcut: OpenProject creates at most 50 new labels per request; fine for real Jira issues.
+function buildLabelLinks(labels) {
+  const seen = new Set();
+  const links = [];
+  for (const name of labels || []) {
+    const title = String(name).trim();
+    const key = title.toLowerCase();
+    if (!title || seen.has(key)) continue;
+    seen.add(key);
+    links.push({ href: null, title });
+  }
+  return links;
+}
+
 // Build the Jira fields list by extending DEFAULT_FIELDS with custom field IDs
 function buildJiraFieldsList(customFieldsMapping) {
   const customFieldIds = customFieldsMapping
@@ -642,4 +666,5 @@ function convertAtlassianDocumentToText(document) {
 
 module.exports = {
   migrateIssues,
+  buildLabelLinks,
 };

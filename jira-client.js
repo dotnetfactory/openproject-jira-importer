@@ -24,6 +24,7 @@ const DEFAULT_FIELDS = [
   "created",
   "parent",
   "watches",
+  "labels",
 ];
 
 async function getAllJiraStatuses() {
