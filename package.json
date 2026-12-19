@@ -4,7 +4,7 @@
   "description": "A tool to migrate issues from Jira to OpenProject, including attachments, comments, and relationships",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "start": "node index.js",
     "generate-mapping": "node generate-user-mapping.js",
     "migrate-parents": "node migrate-parents.js",
